@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Sorting Image Editor</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            padding: 20px;
+
+            > div {
+                max-width: 1400px;
+                margin: 0 auto;
+            }
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .upload-section {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .image-container {
+            flex-grow: 1;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            overflow: hidden;
+            min-height: 350px;
+            position: relative;
+        }
+        
+        .drop-area {
+            text-align: center;
+            padding: 30px;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .drop-area:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #6a11cb;
+        }
+        
+        .upload-text {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .upload-subtext {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-bottom: 20px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-btn {
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.4);
+        }
+        
+        .image-preview {
+            max-width: 100%;
+            max-height: 100%;
+            display: none;
+        }
+        
+        .controls-section {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+        }
+        
+        .control-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #6a11cb;
+            font-weight: 600;
+        }
+        
+        .control-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .control-label {
+            width: 150px;
+            font-weight: 500;
+        }
+        
+        .slider-container {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+        }
+        
+        .slider-value {
+            width: 60px;
+            text-align: right;
+            font-weight: 600;
+            margin-left: 15px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #6a11cb;
+            cursor: pointer;
+            border: 2px solid white;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 1rem;
+            outline: none;
+            cursor: pointer;
+        }
+        
+        .toggle-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .toggle-btn {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.2s;
+        }
+        
+        .toggle-btn.active {
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            border-color: transparent;
+            font-weight: 600;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .action-btn {
+            flex-grow: 1;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .process-btn {
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+        }
+        
+        .process-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(106, 17, 203, 0.4);
+        }
+        
+        .download-btn {
+            background: linear-gradient(90deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(17, 153, 142, 0.4);
+        }
+        
+        .change-image-btn {
+            display: none;
+            background: linear-gradient(90deg, #ff416c 0%, #ff4b2b 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 15px;
+            align-self: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .change-image-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 65, 108, 0.4);
+        }
+        
+        .loading {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            border-radius: 10px;
+            z-index: 10;
+        }
+        
+        .spinner {
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-top: 5px solid #6a11cb;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .error-message {
+            color: #ff6b6b;
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: rgba(255, 107, 107, 0.1);
+            border-radius: 8px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <header>
+            <h1>Pixel Sorting Image Editor</h1>
+            <p class="subtitle">Upload an image and apply pixel sorting effects with custom parameters.</p>
+        </header>
+        
+        <main>
+            <section class="upload-section">
+                <div class="image-container">
+                    <div class="drop-area" id="dropArea">
+                        <div class="upload-icon">📁</div>
+                        <p class="upload-text">Drag & Drop Your Image Here</p>
+                        <p class="upload-subtext">or click to browse files (JPG, PNG, WebP)</p>
+                        <button class="upload-btn" id="browseBtn">Browse Files</button>
+                        <input type="file" id="fileInput" class="file-input" accept="image/*">
+                    </div>
+                    <canvas id="previewCanvas" class="image-preview"></canvas>
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>Processing image...</p>
+                    </div>
+                </div>
+                <button class="change-image-btn" id="changeImageBtn">Change Image</button>
+                <div class="error-message" id="errorMessage"></div>
+            </section>
+            
+            <section class="controls-section">
+                <div class="control-group">
+                    <h3 class="control-title">Sorting Direction</h3>
+                    <div class="toggle-group">
+                        <div class="toggle-btn active" id="verticalBtn">Vertical</div>
+                        <div class="toggle-btn" id="horizontalBtn">Horizontal</div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3 class="control-title">Sorting Order</h3>
+                    <div class="toggle-group">
+                        <div class="toggle-btn" id="ascendingBtn">Ascending</div>
+                        <div class="toggle-btn active" id="descendingBtn">Descending</div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3 class="control-title">Sort By</h3>
+                    <select id="colorMode">
+                        <option value="brightness">Brightness</option>
+                        <option value="saturation">Saturation</option>
+                        <option value="hue">Hue</option>
+                        <option value="r">Red</option>
+                        <option value="g">Green</option>
+                        <option value="b">Blue</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <h3 class="control-title">Sorting Range</h3>
+                    <div class="control-row">
+                        <div class="control-label">Min Value:</div>
+                        <div class="slider-container">
+                            <input type="range" id="minValue" min="0" max="255" value="60">
+                            <div class="slider-value" id="minValueDisplay">60</div>
+                        </div>
+                    </div>
+                    <div class="control-row">
+                        <div class="control-label">Max Value:</div>
+                        <div class="slider-container">
+                            <input type="range" id="maxValue" min="0" max="255" value="150">
+                            <div class="slider-value" id="maxValueDisplay">150</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="action-btn process-btn" id="processBtn">Apply Pixel Sorting</button>
+                    <button class="action-btn download-btn" id="downloadBtn" disabled>Download Result</button>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>Pixel Sorting Image Editor @2025</p>
+        </footer>
+    </div>
+
+    <script>
+        
+        // State variables
+        let originalImage = null;
+        let processedImage = null;
+        let imageData = null;
+        let canvasContext = null;
+        let isVertical = true;
+        let isAscending = false;
+        
+        // Initialize canvas
+        function initCanvas() {
+            canvasContext = previewCanvas.getContext('2d');
+            previewCanvas.style.display = 'none';
+            dropArea.style.display = 'flex';
+            changeImageBtn.style.display = 'none';
+        }
+        
+        // Event Listeners for drag and drop
+        dropArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropArea.style.borderColor = '#6a11cb';
+        });
+        
+        dropArea.addEventListener('dragleave', () => {
+            dropArea.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+        });
+        
+        dropArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropArea.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+            
+            if (e.dataTransfer.files.length) {
+                const file = e.dataTransfer.files[0];
+                if (file.type.startsWith('image/')) {
+                    loadImage(file);
+                } else {
+                    showError('Please upload an image file (JPG, PNG, etc.)');
+                }
+            }
+        });
+        
+        browseBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (fileInput.files.length) {
+                const file = fileInput.files[0];
+                loadImage(file);
+            }
+        });
+        
+        // Change Image button event listener
+        changeImageBtn.addEventListener('click', () => {
+            // Reset to upload state
+            previewCanvas.style.display = 'none';
+            dropArea.style.display = 'flex';
+            changeImageBtn.style.display = 'none';
+            
+            // Reset processed image and disable download button
+            processedImage = null;
+            downloadBtn.disabled = true;
+            
+            // Clear file input
+            fileInput.value = '';
+            
+            // Reset original image
+            originalImage = null;
+            imageData = null;
+        });
+        
+        // Control event listeners
+        verticalBtn.addEventListener('click', () => {
+            isVertical = true;
+            verticalBtn.classList.add('active');
+            horizontalBtn.classList.remove('active');
+        });
+        
+        horizontalBtn.addEventListener('click', () => {
+            isVertical = false;
+            horizontalBtn.classList.add('active');
+            verticalBtn.classList.remove('active');
+        });
+        
+        ascendingBtn.addEventListener('click', () => {
+            isAscending = true;
+            ascendingBtn.classList.add('active');
+            descendingBtn.classList.remove('active');
+        });
+        
+        descendingBtn.addEventListener('click', () => {
+            isAscending = false;
+            descendingBtn.classList.add('active');
+            ascendingBtn.classList.remove('active');
+        });
+        
+        // Slider value display updates
+        minValue.addEventListener('input', () => {
+            minValueDisplay.textContent = minValue.value;
+        });
+        
+        maxValue.addEventListener('input', () => {
+            maxValueDisplay.textContent = maxValue.value;
+        });
+        
+        // Process button
+        processBtn.addEventListener('click', () => {
+            if (!originalImage) {
+                showError('Please upload an image first');
+                return;
+            }
+            
+            applyPixelSorting();
+        });
+        
+        // Download button
+        downloadBtn.addEventListener('click', () => {
+            if (!processedImage) return;
+            
+            const link = document.createElement('a');
+            link.download = 'pixel-sorted-image.png';
+            link.href = previewCanvas.toDataURL('image/png');
+            link.click();
+        });
+        
+        // Load image function
+        function loadImage(file) {
+            hideError();
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Set canvas dimensions to match image
+                    previewCanvas.width = img.width;
+                    previewCanvas.height = img.height;
+                    
+                    // Draw image to canvas
+                    canvasContext.drawImage(img, 0, 0);
+                    
+                    // Store original image data
+                    originalImage = img;
+                    imageData = canvasContext.getImageData(0, 0, img.width, img.height);
+                    
+                    // Update UI
+                    previewCanvas.style.display = 'block';
+                    dropArea.style.display = 'none';
+                    changeImageBtn.style.display = 'block';
+                    
+                    // Reset processed image
+                    processedImage = null;
+                    downloadBtn.disabled = true;
+                };
+                img.src = e.target.result;
+            };
+            
+            reader.onerror = function() {
+                showError('Failed to load image. Please try again.');
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        // Show error message
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            
+            // Auto-hide error after 5 seconds
+            setTimeout(hideError, 5000);
+        }
+        
+        // Hide error message
+        function hideError() {
+            errorMessage.style.display = 'none';
+        }
+        
+        // Show loading spinner
+        function showLoading() {
+            loading.style.display = 'flex';
+            processBtn.disabled = true;
+        }
+        
+        // Hide loading spinner
+        function hideLoading() {
+            loading.style.display = 'none';
+            processBtn.disabled = false;
+        }
+        
+        // Pixel sorting functions
+        function rgbToSaturation(r, g, b) {
+            // Normalize to 0-1
+            r /= 255.0;
+            g /= 255.0;
+            b /= 255.0;
+            
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            const delta = max - min;
+            
+            // If max is 0 (black), saturation is 0
+            if (max === 0) return 0.0;
+            
+            // Calculate saturation (0-1)
+            const saturation = delta / max;
+            
+            // Convert to 0-255 range for sorting
+            return saturation * 255;
+        }
+        
+        // Convert RGB to Hue (0-255 scale)
+        function rgbToHue(r, g, b) {
+            r /= 255.0;
+            g /= 255.0;
+            b /= 255.0;
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            let h = 0;
+            if (max === min) {
+                h = 0;
+            } else if (max === r) {
+                h = 60 * (((g - b) / (max - min)) % 6);
+            } else if (max === g) {
+                h = 60 * (((b - r) / (max - min)) + 2);
+            } else {
+                h = 60 * (((r - g) / (max - min)) + 4);
+            }
+            if (h < 0) h += 360;
+            // Scale to 0-255 for sorting
+            return (h / 360) * 255;
+        }
+        
+        // Sort a 1D line of pixels (row or column) in-place in the main data array
+        function sortLine(data, start, count, stride, minVal, maxVal, ascending, colorModeValue) {
+            // Calculate sort values and mask in one pass
+            const sortValues = new Float32Array(count);
+            const mask = new Array(count);
+            for (let i = 0; i < count; i++) {
+                const idx = start + i * stride * 4;
+                const r = data[idx];
+                const g = data[idx + 1];
+                const b = data[idx + 2];
+                let value;
+                switch (colorModeValue) {
+                    case 'brightness':
+                        value = r * 0.299 + g * 0.587 + b * 0.114;
+                        break;
+                    case 'saturation':
+                        value = rgbToSaturation(r, g, b);
+                        break;
+                    case 'hue':
+                        value = rgbToHue(r, g, b);
+                        break;
+                    case 'r':
+                        value = r;
+                        break;
+                    case 'g':
+                        value = g;
+                        break;
+                    case 'b':
+                        value = b;
+                        break;
+                    default:
+                        value = r * 0.299 + g * 0.587 + b * 0.114;
+                }
+                sortValues[i] = value;
+                mask[i] = value >= minVal && value <= maxVal;
+            }
+
+            // Find and sort strips in-place
+            let inStrip = false;
+            let stripStart = 0;
+            for (let i = 0; i <= count; i++) {
+                if (i < count && mask[i] && !inStrip) {
+                    inStrip = true;
+                    stripStart = i;
+                } else if ((i === count || !mask[i]) && inStrip) {
+                    inStrip = false;
+                    const stripEnd = i;
+                    const stripLength = stripEnd - stripStart;
+                    // Collect pixel objects for sorting
+                    const pixels = [];
+                    for (let j = 0; j < stripLength; j++) {
+                        const idx = start + (stripStart + j) * stride * 4;
+                        pixels.push({
+                            r: data[idx],
+                            g: data[idx + 1],
+                            b: data[idx + 2],
+                            a: data[idx + 3],
+                            value: sortValues[stripStart + j]
+                        });
+                    }
+                    // Sort pixel objects by value
+                    pixels.sort((a, b) => ascending ? a.value - b.value : b.value - a.value);
+                    // Write sorted pixels back
+                    for (let j = 0; j < stripLength; j++) {
+                        const idx = start + (stripStart + j) * stride * 4;
+                        const p = pixels[j];
+                        data[idx] = p.r;
+                        data[idx + 1] = p.g;
+                        data[idx + 2] = p.b;
+                        data[idx + 3] = p.a;
+                    }
+                }
+            }
+        }
+
+        // Sort all rows in imageData
+        function sortRow(imageData, minVal, maxVal, ascending, colorModeValue) {
+            const width = imageData.width;
+            const height = imageData.height;
+            const data = new Uint8ClampedArray(imageData.data); // Copy to avoid mutating original
+            for (let y = 0; y < height; y++) {
+                // Each row: start = y * width * 4, count = width, stride = 1
+                sortLine(data, y * width * 4, width, 1, minVal, maxVal, ascending, colorModeValue);
+            }
+            return new ImageData(data, width, height);
+        }
+
+        // Sort all columns in imageData
+        function sortCol(imageData, minVal, maxVal, ascending, colorModeValue) {
+            const width = imageData.width;
+            const height = imageData.height;
+            const data = new Uint8ClampedArray(imageData.data); // Copy to avoid mutating original
+            for (let x = 0; x < width; x++) {
+                // Each column: start = x * 4, count = height, stride = width
+                sortLine(data, x * 4, height, width, minVal, maxVal, ascending, colorModeValue);
+            }
+            return new ImageData(data, width, height);
+        }
+        
+        function applyPixelSorting() {
+            if (!imageData) return;
+            showLoading();
+            setTimeout(() => {
+                try {
+                    let resultImageData;
+                    if (isVertical) {
+                        resultImageData = sortCol(
+                            imageData,
+                            parseInt(minValue.value),
+                            parseInt(maxValue.value),
+                            isAscending,
+                            colorMode.value
+                        );
+                    } else {
+                        resultImageData = sortRow(
+                            imageData,
+                            parseInt(minValue.value),
+                            parseInt(maxValue.value),
+                            isAscending,
+                            colorMode.value
+                        );
+                    }
+                    previewCanvas.width = resultImageData.width;
+                    previewCanvas.height = resultImageData.height;
+                    canvasContext.putImageData(resultImageData, 0, 0);
+                    processedImage = resultImageData;
+                    downloadBtn.disabled = false;
+                } catch (error) {
+                    console.error('Pixel sorting error:', error);
+                    showError('An error occurred while processing the image. Please try again.');
+                } finally {
+                    hideLoading();
+                }
+            }, 100);
+        }
+        
+        // Initialize the app
+        initCanvas();
+    </script>
+</body>
+</html>
